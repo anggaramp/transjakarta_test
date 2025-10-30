@@ -1,0 +1,58 @@
+{
+	"info": {
+		"_postman_id": "e6f09f43-a3d2-4c4a-9406-5deb0c847c7b",
+		"name": "Transjakarta Test",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "13741970"
+	},
+	"item": [
+		{
+			"name": "Get vehicle location",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{host}}/vehicles/{{vehicle_id}}/history",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"vehicles",
+						"{{vehicle_id}}",
+						"history"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get vehicle location history",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{host}}/vehicles/{{vehicle_id}}/history?start=1761848113&end=1761848147",
+					"host": [
+						"{{host}}"
+					],
+					"path": [
+						"vehicles",
+						"{{vehicle_id}}",
+						"history"
+					],
+					"query": [
+						{
+							"key": "start",
+							"value": "1761848113"
+						},
+						{
+							"key": "end",
+							"value": "1761848147"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
