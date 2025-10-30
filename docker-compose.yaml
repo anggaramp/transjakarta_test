@@ -1,0 +1,94 @@
+version: '3.8'
+services:
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto-broker
+    ports:
+      - "1883:1883" # Standard MQTT port
+      - "9001:9001" # MQTT over WebSocket
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    restart: unless-stopped
+    networks:
+      - tracker-network
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672" # AMQP port
+      - "15672:15672" # Management UI port
+    environment:
+      - RABBITMQ_DEFAULT_USER=rabbitmq
+      - RABBITMQ_DEFAULT_PASS=rabbitmq
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq # Persistent data volume
+    networks:
+      - tracker-network
+  postgres:
+    image: postgres:15
+    container_name: tracker_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - pGdata:/var/lib/postgresql/data
+    networks:
+      - tracker-network
+
+  api:
+    build:
+      context: .
+      dockerfile: app/rest_api/Dockerfile
+    image: tracker_api
+    container_name: tracker_api
+    depends_on:
+      - postgres
+      - mosquitto
+      - rabbitmq
+    restart: always
+    ports:
+      - "8080:8080"
+    networks:
+      - tracker-network
+  worker:
+    build:
+      context: .
+      dockerfile: app/worker/Dockerfile
+    image: tracker_worker
+    container_name: tracker_worker
+    depends_on:
+      - postgres
+      - mosquitto
+      - rabbitmq
+    restart: always
+    ports:
+      - "8081:8081"
+    networks:
+      - tracker-network
+  consumer:
+    build:
+      context: .
+      dockerfile: app/consumer/Dockerfile
+    image: tracker_consumer
+    container_name: tracker_consumer
+    depends_on:
+      - postgres
+      - mosquitto
+      - rabbitmq
+    restart: always
+    ports:
+      - "8082:8082"
+    networks:
+      - tracker-network
+
+volumes:
+  rabbitmq_data:
+  pGdata:
+
+networks:
+  tracker-network:
